@@ -1,0 +1,15 @@
+# 构建产物
+*.exe
+*.pdb
+*.obj
+bin/
+obj/
+
+# 运行产物
+录屏记录/
+config.ini
+selftest.log
+
+# IDE
+.vs/
+*.user

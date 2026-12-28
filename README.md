@@ -26,8 +26,8 @@ Windows 10 / 11 · 只用系统自带的 .NET Framework 4 + `csc.exe` 编译 · 
 ```powershell
 # 编译：用系统自带的 csc.exe，一条命令出 exe
 pwsh -File build.ps1
-# 或手动：
-# csc /target:winexe /optimize /out:ScreenVoiceRecorder.exe Recorder.cs /r:System.Windows.Forms.dll /r:System.Drawing.dll
+# 手动等价命令（注意 /codepage:65001，否则中文乱码）：
+# csc /target:winexe /codepage:65001 /optimize /out:ScreenVoiceRecorder.exe Recorder.cs /r:System.Windows.Forms.dll /r:System.Drawing.dll
 ```
 
 运行 `ScreenVoiceRecorder.exe` →
@@ -78,9 +78,11 @@ pwsh -File build.ps1
 ## 实现要点
 
 - C# 5 语法（系统自带 `csc.exe` 只支持 C# 5）：不要用字符串插值、`?.`、`nameof`。
+- 源码是 UTF-8（无 BOM），编译必须带 `/codepage:65001`。
 - 画面采集：优先 `PrintWindow(hwnd, hdc, PW_CLIENTONLY | PW_RENDERFULLCONTENT)`，失败或黑图再退回 `Graphics.CopyFromScreen` 按窗口客户区位置抓。
 - 语音：`winmm` 的 `waveIn` + 100ms 缓冲环；VAD 用自适应噪声底（EMA）算阈值 `max(380, noiseFloor*2.6)`，连续 2 个 100ms 块超阈值起段，8 块静音收段，<400ms 丢弃，60s 强制切分；WAV 头手写。
 - 帧存储：缩到 1280 宽 JPEG（q=72），体积可控；用采样亮度判断黑帧。
+- 无人值守自测：`ScreenVoiceRecorder.exe --selftest 6 "窗口标题关键字"`，结果写进 `selftest.log`。
 
 ## 许可
 
